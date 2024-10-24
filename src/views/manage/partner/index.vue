@@ -73,7 +73,7 @@
     <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="300px">
         <template #default="scope">
             <el-button link type="primary" @click="resetPassword(scope.row)" v-hasPermi="['manage:partner:edit']">重置密码</el-button>
-            <el-button link type="primary"  @click="getParnterInfo(scope.row)" v-hasPermi="['manage:partner:query']">查看详情</el-button>
+            <el-button link type="primary"  @click="getPartnerInfo(scope.row)" v-hasPermi="['manage:partner:query']">查看详情</el-button>
             <el-button link type="primary"  @click="handleUpdate(scope.row)" v-hasPermi="['manage:partner:edit']">修改</el-button>
             <el-button link type="primary"  @click="handleDelete(scope.row)" v-hasPermi="['manage:partner:remove']">删除</el-button>
         </template>
@@ -198,14 +198,14 @@ function getList() {
 
 /* 查看合作商详情 */
 const partnerInfoOpen = ref(false);
-    function getPartnerInfo(row) {
-        reset();
-        const _id = row.id;
-        getPartner(_id).then(response => {
-            form.value = response.data;
-            partnerInfoOpen.value = true;
-        });
-    }
+function getPartnerInfo(row) {
+  reset();
+  const _id = row.id;
+  getPartner(_id).then(response => {
+    form.value = response.data;
+    partnerInfoOpen.value = true;
+  });
+}
 // 取消按钮
 function cancel() {
   open.value = false;
