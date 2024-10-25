@@ -131,7 +131,7 @@
 </template>
 
 <script setup name="Node">
-import { listNode, delNode, addNode, updateNode} from "@/api/manage/node";
+import { listNode, delNode, addNode, updateNode, getNode} from "@/api/manage/node";
 import { listRegion } from "@/api/manage/region";
 import { listPartner } from "@/api/manage/partner";
 import { loadAllParams } from "@/api/page";
