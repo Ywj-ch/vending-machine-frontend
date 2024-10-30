@@ -76,6 +76,7 @@
       <el-table-column label="详细地址" align="left" prop="address" :show-overflow-tooltip="true" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
+          <el-button link type="primary" @click="getNodeInfo(scope.row)" v-hasPermi="['manage:vm:list']">查看详情</el-button>
           <el-button link type="primary" @click="handleUpdate(scope.row)" v-hasPermi="['manage:node:edit']">修改</el-button>
           <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['manage:node:remove']">删除</el-button>
         </template>
@@ -127,6 +128,24 @@
         </div>
       </template>
     </el-dialog>
+    
+    <!-- 点位详情对话框 -->
+    <el-dialog title="点位详情" v-model="nodeOpen" width="600px" append-to-body>
+      <el-table :data="vmList">
+        <el-table-column label="序号" type="index" width="80" align="center" prop="id" />
+        <el-table-column label="设备编号" align="center" prop="innerCode" />
+        <el-table-column label="设备状态" align="center" prop="vmStatus">
+          <template #default="scope">
+            <dict-tag :options="vm_status" :value="scope.row.vmStatus" />
+          </template>
+        </el-table-column>
+        <el-table-column label="最后一次供货时间" align="center" prop="lastSupplyTime" width="180">
+          <template #default="scope">
+            <span>{{ parseTime(scope.row.lastSupplyTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
@@ -135,9 +154,11 @@ import { listNode, delNode, addNode, updateNode, getNode} from "@/api/manage/nod
 import { listRegion } from "@/api/manage/region";
 import { listPartner } from "@/api/manage/partner";
 import { loadAllParams } from "@/api/page";
+import { listVm } from "@/api/manage/vm";
 
 const { proxy } = getCurrentInstance();
 const { business_type } = proxy.useDict('business_type');
+const { vm_status } = proxy.useDict('vm_status');
 
 const nodeList = ref([]);
 const open = ref(false);
@@ -303,6 +324,18 @@ getPartnerList();
 function getRegionList() {
   listRegion(loadAllParams).then(response => {
     regionList.value = response.rows;
+  });
+}
+    
+/* 查看详情 */
+const nodeOpen = ref(false);
+const vmList = ref([]);
+function getNodeInfo(row) {
+  // 根据点位id，查询设备列表
+  loadAllParams.nodeId = row.id;
+  listVm(loadAllParams).then(response => {
+    vmList.value = response.rows;
+    nodeOpen.value = true;
   });
 }
 getRegionList();
